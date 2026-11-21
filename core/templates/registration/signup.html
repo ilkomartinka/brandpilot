@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Registrace – BrandPilot{% endblock %}
+
+{% block content %}
+  <div class="max-w-sm mx-auto mt-8 bg-slate-800 rounded-xl p-6">
+    <h1 class="text-xl font-bold mb-4">Registrace</h1>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="w-full bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Vytvořit účet</button>
+    </form>
+    <p class="mt-4 text-sm text-slate-400">
+      Už máš účet? <a href="{% url 'login' %}" class="text-violet-300 hover:text-violet-200">Přihlas se</a>
+    </p>
+  </div>
+{% endblock %}

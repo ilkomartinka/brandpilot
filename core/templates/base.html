@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BrandPilot{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Jednotný vzhled formulářových polí (i těch, která vykreslí Django samo) */
+    form input:not([type=checkbox]):not([type=hidden]), form select, form textarea {
+      display: block; width: 100%; margin-top: .25rem; padding: .5rem;
+      background: #334155; border-radius: .5rem; color: #f1f5f9;
+    }
+    .errorlist { color: #fca5a5; font-size: .875rem; }
+    .helptext, .helptext ul { color: #94a3b8; font-size: .8rem; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+  <header class="border-b border-slate-800">
+    <div class="max-w-2xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="{% url 'generate' %}" class="text-xl font-bold">BrandPilot</a>
+      {% if user.is_authenticated %}
+        <div class="flex items-center gap-4 text-sm">
+          <span class="text-slate-400">{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="text-violet-300 hover:text-violet-200">Odhlásit</button>
+          </form>
+        </div>
+      {% else %}
+        <a href="{% url 'login' %}" class="text-sm text-violet-300 hover:text-violet-200">Přihlásit</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto p-6">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

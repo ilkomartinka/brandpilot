@@ -1,15 +1,32 @@
-from django.shortcuts import get_object_or_404, render
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .ai import generate_post
 from .models import BrandProfile, Post, Task
 
 
+def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect("generate")
+
+    form = UserCreationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        return redirect("generate")
+
+    return render(request, "registration/signup.html", {"form": form})
+
+
+@login_required
 def generate_view(request):
-    brands = BrandProfile.objects.all()
+    brands = BrandProfile.objects.filter(owner=request.user)
     context = {"brands": brands, "result": None, "error": None, "topic": ""}
 
     if request.method == "POST":
-        brand = get_object_or_404(BrandProfile, pk=request.POST.get("brand"))
+        brand = get_object_or_404(BrandProfile, pk=request.POST.get("brand"), owner=request.user)
         topic = request.POST.get("topic", "").strip()
         context.update({"topic": topic, "selected_brand": brand.pk})
 

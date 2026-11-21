@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Přihlášení – BrandPilot{% endblock %}
+
+{% block content %}
+  <div class="max-w-sm mx-auto mt-8 bg-slate-800 rounded-xl p-6">
+    <h1 class="text-xl font-bold mb-4">Přihlášení</h1>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="w-full bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Přihlásit se</button>
+    </form>
+    <p class="mt-4 text-sm text-slate-400">
+      Nemáš účet? <a href="{% url 'signup' %}" class="text-violet-300 hover:text-violet-200">Zaregistruj se</a>
+    </p>
+  </div>
+{% endblock %}
