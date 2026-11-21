@@ -29,3 +29,42 @@ class BrandProfile(models.Model):
 
     def __str__(self):
         return self.name
+
+class Post(models.Model):
+    PLATFORMS = [("instagram", "Instagram"), ("facebook", "Facebook")]
+    FORMATS = [("post", "Příspěvek"), ("reel", "Reel"), ("story", "Story"), ("event", "Událost")]
+    STATUSES = [("draft", "Koncept"), ("scheduled", "Naplánováno"), ("published", "Publikováno")]
+
+    brand = models.ForeignKey(BrandProfile, on_delete=models.CASCADE, related_name="posts")
+    platform = models.CharField("Platforma", max_length=20, choices=PLATFORMS, default="instagram")
+    format = models.CharField("Formát", max_length=20, choices=FORMATS, default="post")
+    topic = models.CharField("Téma", max_length=200)
+    text = models.TextField("Text")
+    hashtags = models.TextField("Hashtagy", blank=True)
+    photo_idea = models.TextField("Návrh fotky", blank=True)
+    publish_date = models.DateTimeField("Datum zveřejnění", null=True, blank=True)
+    status = models.CharField("Stav", max_length=20, choices=STATUSES, default="draft")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Příspěvek"
+        verbose_name_plural = "Příspěvky"
+
+    def __str__(self):
+        return f"{self.brand.name}: {self.topic}"
+
+
+class Task(models.Model):
+    brand = models.ForeignKey(BrandProfile, on_delete=models.CASCADE, related_name="tasks")
+    post = models.ForeignKey(Post, on_delete=models.SET_NULL, null=True, blank=True, related_name="tasks")
+    text = models.CharField("Úkol", max_length=300)
+    due_date = models.DateField("Termín", null=True, blank=True)
+    done = models.BooleanField("Hotovo", default=False)
+
+    class Meta:
+        verbose_name = "Úkol"
+        verbose_name_plural = "Úkoly"
+
+    def __str__(self):
+        return self.text

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrandPilot – nový příspěvek</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+  <main class="max-w-2xl mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-6">BrandPilot <span class="text-slate-400 font-normal">– nový příspěvek</span></h1>
+
+    <form method="post" class="bg-slate-800 rounded-xl p-5 space-y-4">
+      {% csrf_token %}
+      <label class="block">
+        <span class="text-sm text-slate-300">Značka</span>
+        <select name="brand" class="mt-1 w-full rounded-lg bg-slate-700 p-2">
+          {% for b in brands %}
+            <option value="{{ b.pk }}" {% if b.pk == selected_brand %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-sm text-slate-300">Téma příspěvku</span>
+        <input name="topic" value="{{ topic }}" placeholder="např. víkendový brunch"
+               class="mt-1 w-full rounded-lg bg-slate-700 p-2">
+      </label>
+      <button class="bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Vygenerovat</button>
+    </form>
+
+    {% if error %}
+      <p class="mt-4 rounded-lg bg-red-900/60 p-3">{{ error }}</p>
+    {% endif %}
+
+    {% if result %}
+      <article class="mt-6 bg-slate-800 rounded-xl p-5 space-y-3">
+        {% if result.demo %}<p class="text-xs text-amber-300">Demo režim (bez API klíče)</p>{% endif %}
+        <p class="whitespace-pre-line">{{ result.post.text }}</p>
+        <p class="text-violet-300">{{ result.post.hashtags }}</p>
+        <p class="text-sm text-slate-300">📷 {{ result.post.photo_idea }}</p>
+        {% if result.task %}<p class="text-sm text-slate-300">✅ Úkol: {{ result.task }}</p>{% endif %}
+      </article>
+    {% endif %}
+  </main>
+</body>
+</html>
