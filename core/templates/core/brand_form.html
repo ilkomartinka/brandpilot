@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{% if brand %}Upravit profil{% else %}Nový profil{% endif %} – BrandPilot{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-bold mb-6">
+    {% if brand %}Upravit: {{ brand.name }}{% else %}Nový profil značky{% endif %}
+  </h1>
+
+  <form method="post" class="bg-slate-800 rounded-xl p-5 space-y-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="flex items-center gap-3">
+      <button class="bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Uložit</button>
+      <a href="{% url 'brand_list' %}" class="px-4 py-2 text-slate-300 hover:text-white">Zrušit</a>
+    </div>
+  </form>
+{% endblock %}

@@ -4,6 +4,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .ai import generate_post
+from .forms import BrandProfileForm
 from .models import BrandProfile, Post, Task
 
 
@@ -53,3 +54,21 @@ def generate_view(request):
                 context["result"] = {"post": post, "task": data.get("task"), "demo": data.get("demo")}
 
     return render(request, "core/generate.html", context)
+@login_required
+def brand_list_view(request):
+    brands = BrandProfile.objects.filter(owner=request.user)
+    return render(request, "core/brand_list.html", {"brands": brands})
+
+
+@login_required
+def brand_form_view(request, pk=None):
+    brand = get_object_or_404(BrandProfile, pk=pk, owner=request.user) if pk else None
+    form = BrandProfileForm(request.POST or None, instance=brand)
+
+    if request.method == "POST" and form.is_valid():
+        brand = form.save(commit=False)
+        brand.owner = request.user
+        brand.save()
+        return redirect("brand_list")
+
+    return render(request, "core/brand_form.html", {"form": form, "brand": brand})

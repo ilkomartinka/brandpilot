@@ -7,7 +7,7 @@
 
   {% if not brands %}
     <p class="rounded-xl bg-slate-800 p-5">
-      Zatím nemáš žádný profil značky. Formulář na jeho vytvoření přidáme v dalším kroku.
+      <a href="{% url 'brand_create' %}" class="text-violet-300 underline">Vytvoř si ho tady.</a>
     </p>
   {% else %}
     <form method="post" class="bg-slate-800 rounded-xl p-5 space-y-4">
