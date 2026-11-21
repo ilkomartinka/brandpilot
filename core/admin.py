@@ -1,3 +1,10 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import BrandProfile
+
+
+@admin.register(BrandProfile)
+class BrandProfileAdmin(admin.ModelAdmin):
+    list_display = ("name", "business_type", "owner", "created_at")
+    list_filter = ("business_type",)
+    search_fields = ("name",)
