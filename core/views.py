@@ -1,11 +1,14 @@
+from datetime import datetime, time, timedelta
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
-from .ai import generate_post
-from .forms import BrandProfileForm
-from .models import BrandProfile, Post, Task
+from .ai import generate_campaign, generate_post
+from .forms import BrandProfileForm, CampaignForm
+from .models import BrandProfile, Campaign, Post, Task
 
 
 def signup_view(request):
@@ -72,3 +75,87 @@ def brand_form_view(request, pk=None):
         return redirect("brand_list")
 
     return render(request, "core/brand_form.html", {"form": form, "brand": brand})
+
+
+
+
+@login_required
+def campaign_list_view(request):
+    campaigns = Campaign.objects.filter(brand__owner=request.user).select_related("brand")
+    return render(request, "core/campaign_list.html", {"campaigns": campaigns})
+
+
+@login_required
+def campaign_detail_view(request, pk):
+    campaign = get_object_or_404(Campaign, pk=pk, brand__owner=request.user)
+    posts = campaign.posts.order_by("publish_date").prefetch_related("tasks")
+    return render(request, "core/campaign_detail.html", {"campaign": campaign, "posts": posts})
+
+
+@login_required
+def campaign_create_view(request):
+    form = CampaignForm(request.user, request.POST or None)
+    error = None
+
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            data = generate_campaign(d["brand"], d["goal"], d["start_date"], d["days"], d["posts_count"])
+            campaign = save_campaign(d, data)
+        except Exception as e:
+            error = f"Generování selhalo: {e}"
+        else:
+            return redirect("campaign_detail", pk=campaign.pk)
+
+    return render(request, "core/campaign_form.html", {"form": form, "error": error})
+
+
+def save_campaign(d, data):
+    """Uloží kampaň a její příspěvky z odpovědi AI. Buď se uloží všechno, nebo nic."""
+    platforms = dict(Post.PLATFORMS)
+    formats = dict(Post.FORMATS)
+    start = d["start_date"]
+
+    with transaction.atomic():
+        campaign = Campaign.objects.create(
+            brand=d["brand"],
+            name=data.get("name") or d["goal"][:200],
+            goal=d["goal"],
+            strategy=data.get("strategy", ""),
+            start_date=start,
+            end_date=start + timedelta(days=d["days"] - 1),
+            status="generated",
+        )
+        for item in data.get("posts", []):
+            # AI nemusí vrátit přesně to, co chceme, proto hodnoty kontrolujeme
+            try:
+                day = int(item.get("day", 0))
+            except (TypeError, ValueError):
+                day = 0
+            day = max(0, min(day, d["days"] - 1))
+            publish_date = timezone.make_aware(datetime.combine(start + timedelta(days=day), time(10, 0)))
+
+            hashtags = item.get("hashtags", [])
+            if isinstance(hashtags, list):
+                hashtags = " ".join(hashtags)
+
+            post = Post.objects.create(
+                brand=d["brand"],
+                campaign=campaign,
+                platform=item.get("platform") if item.get("platform") in platforms else "instagram",
+                format=item.get("format") if item.get("format") in formats else "post",
+                topic=(item.get("topic") or "Příspěvek")[:200],
+                text=item.get("text", ""),
+                hashtags=hashtags,
+                photo_idea=item.get("photo_idea", ""),
+                publish_date=publish_date,
+                status="scheduled",
+            )
+            if item.get("task"):
+                Task.objects.create(
+                    brand=d["brand"],
+                    post=post,
+                    text=item["task"][:300],
+                    due_date=publish_date.date() - timedelta(days=1),
+                )
+    return campaign

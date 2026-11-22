@@ -1,5 +1,5 @@
 from django import forms
-
+from django.utils import timezone
 from .models import BrandProfile
 
 
@@ -13,3 +13,26 @@ class BrandProfileForm(forms.ModelForm):
             "tone": forms.TextInput(attrs={"placeholder": "např. neformální, přátelský"}),
             "visual_motifs": forms.TextInput(attrs={"placeholder": "např. pastelové barvy, latte art"}),
         }
+
+
+class CampaignForm(forms.Form):
+    DAYS = [(7, "1 týden"), (14, "2 týdny"), (30, "1 měsíc")]
+
+    brand = forms.ModelChoiceField(label="Značka", queryset=BrandProfile.objects.none())
+    goal = forms.CharField(
+        label="Obchodní cíl",
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "např. víc lidí na víkendové brunche"}),
+    )
+    start_date = forms.DateField(label="Začátek kampaně", widget=forms.DateInput(attrs={"type": "date"}))
+    days = forms.TypedChoiceField(label="Délka", choices=DAYS, coerce=int, initial=14)
+    posts_count = forms.IntegerField(label="Počet příspěvků", min_value=3, max_value=10, initial=5)
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["brand"].queryset = BrandProfile.objects.filter(owner=user)
+
+    def clean_start_date(self):
+        start_date = self.cleaned_data["start_date"]
+        if start_date < timezone.localdate():
+            raise forms.ValidationError("Kampaň nemůže začínat v minulosti.")
+        return start_date

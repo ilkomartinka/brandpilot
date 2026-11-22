@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import BrandProfile, Post, Task
+from .models import BrandProfile, Campaign, Post, Task
 
 
 @admin.register(BrandProfile)
@@ -10,6 +10,6 @@ class BrandProfileAdmin(admin.ModelAdmin):
     search_fields = ("name",)
 
 
-
 admin.site.register(Post)
 admin.site.register(Task)
+admin.site.register(Campaign)

@@ -36,6 +36,9 @@ class Post(models.Model):
     STATUSES = [("draft", "Koncept"), ("scheduled", "Naplánováno"), ("published", "Publikováno")]
 
     brand = models.ForeignKey(BrandProfile, on_delete=models.CASCADE, related_name="posts")
+    campaign = models.ForeignKey(
+        "Campaign", on_delete=models.CASCADE, null=True, blank=True, related_name="posts"
+    )
     platform = models.CharField("Platforma", max_length=20, choices=PLATFORMS, default="instagram")
     format = models.CharField("Formát", max_length=20, choices=FORMATS, default="post")
     topic = models.CharField("Téma", max_length=200)
@@ -68,3 +71,23 @@ class Task(models.Model):
 
     def __str__(self):
         return self.text
+
+class Campaign(models.Model):
+    STATUSES = [("draft", "Koncept"), ("generated", "Vygenerováno"), ("running", "Běží"), ("done", "Hotovo")]
+
+    brand = models.ForeignKey(BrandProfile, on_delete=models.CASCADE, related_name="campaigns")
+    name = models.CharField("Název", max_length=200)
+    goal = models.TextField("Cíl")
+    strategy = models.TextField("Strategie", blank=True)
+    start_date = models.DateField("Začátek")
+    end_date = models.DateField("Konec")
+    status = models.CharField("Stav", max_length=20, choices=STATUSES, default="draft")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Kampaň"
+        verbose_name_plural = "Kampaně"
+
+    def __str__(self):
+        return self.name
