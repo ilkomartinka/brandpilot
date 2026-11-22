@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Kalendář – BrandPilot{% endblock %}
+
+{% block main_class %}max-w-5xl{% endblock %}
+
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl font-bold">Kalendář</h1>
+    <div class="flex gap-4 text-sm text-slate-300">
+      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#db2777"></span>Instagram</span>
+      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#2563eb"></span>Facebook</span>
+    </div>
+  </div>
+
+  <div id="calendar" class="bg-slate-800 rounded-xl p-4"></div>
+
+  <style>
+    /* Tmavé barvy pro FullCalendar (přes jeho CSS proměnné) */
+    #calendar {
+      --fc-border-color: #334155;
+      --fc-page-bg-color: #1e293b;
+      --fc-neutral-bg-color: #334155;
+      --fc-list-event-hover-bg-color: #334155;
+      --fc-today-bg-color: rgba(124, 58, 237, 0.18);
+      --fc-button-bg-color: #334155;
+      --fc-button-border-color: #334155;
+      --fc-button-hover-bg-color: #475569;
+      --fc-button-hover-border-color: #475569;
+      --fc-button-active-bg-color: #7c3aed;
+      --fc-button-active-border-color: #7c3aed;
+    }
+    #calendar a { color: inherit; }
+    .fc .fc-toolbar-title { font-size: 1.25rem; font-weight: 700; text-transform: capitalize; }
+    .fc .fc-event { cursor: pointer; padding: 1px 4px; }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/cs.global.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+        initialView: "dayGridMonth",
+        locale: "cs",
+        firstDay: 1,
+        height: "auto",
+        headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,listMonth" },
+        eventDisplay: "block",
+        displayEventTime: false,
+        events: "{% url 'calendar_events' %}",
+      });
+      calendar.render();
+    });
+  </script>
+{% endblock %}

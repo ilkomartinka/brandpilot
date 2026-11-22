@@ -3,8 +3,11 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from .ai import generate_campaign, generate_post
 from .forms import BrandProfileForm, CampaignForm
@@ -159,3 +162,39 @@ def save_campaign(d, data):
                     due_date=publish_date.date() - timedelta(days=1),
                 )
     return campaign
+
+
+
+@login_required
+def calendar_view(request):
+    return render(request, "core/calendar.html")
+
+
+@login_required
+def calendar_events_view(request):
+    """Vrátí příspěvky přihlášeného uživatele jako JSON pro FullCalendar."""
+    posts = Post.objects.filter(brand__owner=request.user, publish_date__isnull=False).select_related("brand")
+
+    # FullCalendar posílá rozsah zobrazeného měsíce, načteme jen ten
+    start = parse_datetime(request.GET.get("start", ""))
+    end = parse_datetime(request.GET.get("end", ""))
+    if start:
+        posts = posts.filter(publish_date__gte=start)
+    if end:
+        posts = posts.filter(publish_date__lt=end)
+
+    colors = {"instagram": "#db2777", "facebook": "#2563eb"}
+    events = []
+    for p in posts:
+        event = {
+            "id": p.pk,
+            "title": f"{p.brand.name}: {p.topic}",
+            "start": p.publish_date.isoformat(),
+            "color": colors.get(p.platform, "#7c3aed"),
+        }
+        if p.campaign_id:
+            event["url"] = reverse("campaign_detail", args=[p.campaign_id])
+        events.append(event)
+
+    return JsonResponse(events, safe=False)
+

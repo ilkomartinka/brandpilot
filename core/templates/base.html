@@ -24,6 +24,7 @@
           <a href="{% url 'generate' %}" class="text-slate-300 hover:text-white">Nový příspěvek</a>
           <a href="{% url 'brand_list' %}" class="text-slate-300 hover:text-white">Profily značek</a>
           <a href="{% url 'campaign_list' %}" class="text-slate-300 hover:text-white">Kampaně</a>
+          <a href="{% url 'calendar' %}" class="text-slate-300 hover:text-white">Kalendář</a>
           <span class="text-slate-400">{{ user.username }}</span>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
@@ -36,7 +37,7 @@
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto p-6">
+  <main class="{% block main_class %}max-w-2xl{% endblock %} mx-auto p-6">
     {% block content %}{% endblock %}
   </main>
 </body>
