@@ -3,17 +3,20 @@
 {% block title %}Nová kampaň – BrandPilot{% endblock %}
 
 {% block content %}
-  <h1 class="text-2xl font-bold mb-2">Nová kampaň</h1>
-  <p class="text-slate-400 mb-6">Napiš, čeho chceš dosáhnout. AI navrhne strategii a rozplánuje příspěvky.</p>
+  <a href="{% url 'campaign_list' %}" class="link text-sm"><i data-lucide="arrow-left" class="h-4 w-4"></i>Kampaně</a>
+  <header class="mb-8 mt-3">
+    <p class="eyebrow"><i data-lucide="wand-sparkles" class="h-4 w-4"></i>AI stratég</p>
+    <h1 class="page-title">Nová <span class="gradient-text">kampaň</span></h1>
+    <p class="page-sub">Napiš, čeho chceš dosáhnout. AI navrhne strategii a rozplánuje příspěvky.</p>
+  </header>
 
   {% if error %}
-    <p class="mb-4 rounded-lg bg-red-900/60 p-3">{{ error }}</p>
+    <p class="mb-6 rounded-xl border border-rose-400/30 bg-rose-500/10 p-4 text-rose-700 dark:text-rose-200">{{ error }}</p>
   {% endif %}
 
-  <form method="post" class="bg-slate-800 rounded-xl p-5 space-y-4"
-        onsubmit="const b = this.querySelector('button'); b.disabled = true; b.textContent = 'Generuji kampaň…';">
+  <form method="post" class="card space-y-5" data-ai-form>
     {% csrf_token %}
     {{ form.as_p }}
-    <button class="bg-violet-600 hover:bg-violet-500 disabled:opacity-60 rounded-lg px-4 py-2 font-semibold">Vygenerovat kampaň</button>
+    <button class="btn-primary"><i data-lucide="sparkles" class="h-4 w-4"></i>Vygenerovat kampaň</button>
   </form>
 {% endblock %}

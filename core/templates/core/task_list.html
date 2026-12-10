@@ -3,7 +3,11 @@
 {% block title %}Úkoly – BrandPilot{% endblock %}
 
 {% block content %}
-  <h1 class="text-2xl font-bold mb-6">Úkoly</h1>
+  <header class="mb-8">
+    <p class="eyebrow"><i data-lucide="list-checks" class="h-4 w-4"></i>Úkoly</p>
+    <h1 class="page-title">Co je potřeba <span class="gradient-text">udělat</span></h1>
+    <p class="page-sub">Focení, natáčení a další přípravy k příspěvkům.</p>
+  </header>
 
   {% if form.fields.brand.queryset.exists %}
     {# Formulář pro nový úkol. HTMX ho odešle bez načtení celé stránky. #}
@@ -11,19 +15,22 @@
           hx-target="#task-list"
           hx-swap="afterbegin"
           hx-on::after-request="if (event.detail.successful) { this.reset(); document.getElementById('no-tasks')?.remove(); }"
-          class="bg-slate-800 rounded-xl p-4 mb-6 space-y-3">
+          class="card mb-8 space-y-4">
       {{ form.as_p }}
-      <button class="bg-violet-600 hover:bg-violet-500 px-4 py-2 rounded-lg font-semibold">Přidat úkol</button>
+      <button class="btn-primary"><i data-lucide="plus" class="h-4 w-4"></i>Přidat úkol</button>
     </form>
   {% else %}
-    <p class="text-slate-400 mb-6">Nejdřív si <a href="{% url 'brand_create' %}" class="text-violet-300 underline">vytvoř profil značky</a>.</p>
+    <p class="card mb-8 text-slate-600 dark:text-slate-300">Nejdřív si <a href="{% url 'brand_create' %}" class="link underline">vytvoř profil značky</a>.</p>
   {% endif %}
 
-  <ul id="task-list" class="space-y-2">
+  <ul id="task-list" class="space-y-3">
     {% for task in tasks %}
       {% include "core/task_item.html" %}
     {% empty %}
-      <li id="no-tasks" class="text-slate-400">Zatím tu nejsou žádné úkoly.</li>
+      <li id="no-tasks" class="card text-center text-slate-500 dark:text-slate-400">
+        <i data-lucide="circle-check" class="mx-auto mb-2 h-8 w-8 text-emerald-600 dark:text-emerald-300"></i>
+        Zatím tu nejsou žádné úkoly.
+      </li>
     {% endfor %}
   </ul>
 {% endblock %}

@@ -45,6 +45,7 @@ class TaskForm(forms.ModelForm):
             "text": forms.TextInput(attrs={"placeholder": "např. nafotit latte art na páteční post"}),
             "due_date": forms.DateInput(attrs={"type": "date"}),
         }
+        labels = {"brand": "Značka"}
 
     def __init__(self, user, *args, **kwargs):
         super().__init__(*args, **kwargs)

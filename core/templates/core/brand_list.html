@@ -2,28 +2,41 @@
 
 {% block title %}Profily značek – BrandPilot{% endblock %}
 
-{% block content %}
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Profily značek</h1>
-    <a href="{% url 'brand_create' %}" class="bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">+ Nový profil</a>
-  </div>
+{% block main_class %}max-w-5xl{% endblock %}
 
-  {% for b in brands %}
-    <div class="bg-slate-800 rounded-xl p-5 mb-4">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-semibold">{{ b.name }}</h2>
-          <p class="text-sm text-slate-400">{{ b.get_business_type_display }}</p>
-        </div>
-        <a href="{% url 'brand_edit' b.pk %}" class="text-sm text-violet-300 hover:text-violet-200">Upravit</a>
-      </div>
-      <div class="mt-3 text-sm text-slate-300 space-y-1">
-        <p><span class="text-slate-400">Cílová skupina:</span> {{ b.target_audience }}</p>
-        <p><span class="text-slate-400">Tón:</span> {{ b.tone }}</p>
-        {% if b.visual_motifs %}<p><span class="text-slate-400">Vizuální motivy:</span> {{ b.visual_motifs }}</p>{% endif %}
-      </div>
+{% block content %}
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow"><i data-lucide="store" class="h-4 w-4"></i>Značky</p>
+      <h1 class="page-title">Profily značek</h1>
+      <p class="page-sub">Podle profilu AI píše tónem, který k podniku sedí.</p>
     </div>
-  {% empty %}
-    <p class="rounded-xl bg-slate-800 p-5">Zatím nemáš žádný profil značky. Vytvoř první tlačítkem nahoře.</p>
-  {% endfor %}
+    <a href="{% url 'brand_create' %}" class="btn-primary"><i data-lucide="plus" class="h-4 w-4"></i>Nový profil</a>
+  </header>
+
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for b in brands %}
+      <div class="card card-hover">
+        <div class="flex items-start gap-4">
+          <!-- Kolečko s prvním písmenem názvu -->
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-lg font-bold">{{ b.name|first|upper }}</span>
+          <div class="flex-1">
+            <h2 class="text-lg font-bold">{{ b.name }}</h2>
+            <span class="chip mt-1">{{ b.get_business_type_display }}</span>
+          </div>
+          <a href="{% url 'brand_edit' b.pk %}" class="rounded-lg p-2 text-slate-500 dark:text-slate-400 transition hover:bg-white/70 dark:hover:bg-white/5 hover:text-violet-900 dark:hover:text-white" title="Upravit"><i data-lucide="pencil" class="h-4 w-4"></i></a>
+        </div>
+        <div class="mt-5 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+          <p class="flex gap-2"><i data-lucide="users" class="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-300"></i>{{ b.target_audience }}</p>
+          <p class="flex gap-2"><i data-lucide="message-circle" class="h-4 w-4 shrink-0 text-fuchsia-600 dark:text-fuchsia-300"></i>{{ b.tone }}</p>
+          {% if b.visual_motifs %}<p class="flex gap-2"><i data-lucide="palette" class="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-300"></i>{{ b.visual_motifs }}</p>{% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="card text-center md:col-span-2">
+        <i data-lucide="store" class="mx-auto mb-3 h-10 w-10 text-violet-600 dark:text-violet-300"></i>
+        <p class="text-slate-600 dark:text-slate-300">Zatím nemáš žádný profil značky. Vytvoř první tlačítkem nahoře.</p>
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}

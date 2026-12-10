@@ -3,16 +3,18 @@
 {% block title %}{% if brand %}Upravit profil{% else %}Nový profil{% endif %} – BrandPilot{% endblock %}
 
 {% block content %}
-  <h1 class="text-2xl font-bold mb-6">
-    {% if brand %}Upravit: {{ brand.name }}{% else %}Nový profil značky{% endif %}
-  </h1>
+  <a href="{% url 'brand_list' %}" class="link text-sm"><i data-lucide="arrow-left" class="h-4 w-4"></i>Profily značek</a>
+  <header class="mb-8 mt-3">
+    <h1 class="page-title">{% if brand %}Upravit: <span class="gradient-text">{{ brand.name }}</span>{% else %}Nový profil značky{% endif %}</h1>
+    <p class="page-sub">Čím víc AI o podniku ví, tím lepší příspěvky napíše.</p>
+  </header>
 
-  <form method="post" class="bg-slate-800 rounded-xl p-5 space-y-4">
+  <form method="post" class="card space-y-5">
     {% csrf_token %}
     {{ form.as_p }}
-    <div class="flex items-center gap-3">
-      <button class="bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Uložit</button>
-      <a href="{% url 'brand_list' %}" class="px-4 py-2 text-slate-300 hover:text-white">Zrušit</a>
+    <div class="flex items-center gap-3 pt-2">
+      <button class="btn-primary"><i data-lucide="check" class="h-4 w-4"></i>Uložit</button>
+      <a href="{% url 'brand_list' %}" class="btn-ghost">Zrušit</a>
     </div>
   </form>
 {% endblock %}

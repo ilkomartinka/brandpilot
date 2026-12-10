@@ -1,18 +1,20 @@
 {# Jeden řádek to-do listu. Používá ho seznam i HTMX odpovědi (přidání, odškrtnutí). #}
 {% now "Y-m-d" as today %}
-<li class="flex items-center gap-3 bg-slate-800 rounded-lg px-4 py-3">
+<li class="group flex items-center gap-4 rounded-2xl border border-white/90 dark:border-white/10 bg-white/50 dark:bg-white/[0.05] px-5 py-4 backdrop-blur-xl transition hover:border-violet-300 dark:hover:border-violet-400/30 {% if task.done %}opacity-60{% endif %}">
   <input type="checkbox" {% if task.done %}checked{% endif %}
          hx-post="{% url 'task_toggle' task.pk %}"
          hx-target="closest li"
          hx-swap="outerHTML"
-         class="w-5 h-5 accent-violet-600 cursor-pointer">
+         class="h-5 w-5 cursor-pointer accent-fuchsia-500">
 
   <div class="flex-1">
-    <p class="{% if task.done %}line-through text-slate-500{% endif %}">{{ task.text }}</p>
-    <p class="text-xs text-slate-400">
-      {{ task.brand.name }}
+    <p class="font-medium {% if task.done %}text-slate-400 line-through dark:text-slate-500{% endif %}">{{ task.text }}</p>
+    <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span class="chip px-2 py-0.5">{{ task.brand.name }}</span>
       {% if task.due_date %}
-        · <span class="{% if not task.done and task.due_date|date:"Y-m-d" < today %}text-red-400{% endif %}">do {{ task.due_date|date:"j. n. Y" }}</span>
+        <span class="inline-flex items-center gap-1 {% if not task.done and task.due_date|date:"Y-m-d" < today %}text-rose-600 dark:text-rose-300{% endif %}">
+          <i data-lucide="clock" class="h-3.5 w-3.5"></i>do {{ task.due_date|date:"j. n. Y" }}
+        </span>
       {% endif %}
     </p>
   </div>
@@ -21,5 +23,7 @@
           hx-target="closest li"
           hx-swap="outerHTML"
           hx-confirm="Opravdu smazat úkol?"
-          class="text-slate-500 hover:text-red-400" title="Smazat">✕</button>
+          class="rounded-lg p-2 text-slate-400 dark:text-slate-500 opacity-0 transition hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 group-hover:opacity-100 focus:opacity-100" title="Smazat">
+    <i data-lucide="x" class="h-4 w-4"></i>
+  </button>
 </li>

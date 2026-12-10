@@ -2,16 +2,28 @@
 
 {% block title %}Registrace – BrandPilot{% endblock %}
 
-{% block content %}
-  <div class="max-w-sm mx-auto mt-8 bg-slate-800 rounded-xl p-6">
-    <h1 class="text-xl font-bold mb-4">Registrace</h1>
-    <form method="post" class="space-y-4">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button class="w-full bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Vytvořit účet</button>
-    </form>
-    <p class="mt-4 text-sm text-slate-400">
-      Už máš účet? <a href="{% url 'login' %}" class="text-violet-300 hover:text-violet-200">Přihlas se</a>
-    </p>
+{% block public_content %}
+  <div class="absolute right-6 top-6">{% include "core/partials/theme_toggle.html" %}</div>
+
+  <div class="flex min-h-screen flex-col items-center justify-center px-6 py-12">
+    <a href="{% url 'generate' %}" class="mb-8 flex items-center gap-3">
+      <span class="logo-ring grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400">
+        <i data-lucide="rocket" class="h-5 w-5 text-white"></i>
+      </span>
+      <span class="text-2xl font-extrabold tracking-tight">Brand<span class="gradient-text">Pilot</span></span>
+    </a>
+
+    <section class="card w-full max-w-md p-8">
+      <h1 class="text-2xl font-bold">Vytvoř si účet</h1>
+      <p class="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">Zabere to necelou minutu.</p>
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn-primary w-full">Vytvořit účet <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+      </form>
+      <p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+        Už máš účet? <a href="{% url 'login' %}" class="link font-semibold">Přihlas se</a>
+      </p>
+    </section>
   </div>
 {% endblock %}

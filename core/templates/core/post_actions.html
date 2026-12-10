@@ -1,14 +1,14 @@
 {# Tlačítka u příspěvku. Očekává proměnnou "p" (příspěvek). #}
-<div class="flex items-center gap-4 pt-2 text-sm">
-  <a href="{% url 'post_edit' p.pk %}" class="text-violet-300 hover:text-violet-200">✏️ Upravit</a>
+<div class="flex flex-wrap items-center gap-2 border-t border-violet-900/10 dark:border-white/5 pt-4 text-sm">
+  <a href="{% url 'post_edit' p.pk %}" class="btn-ghost px-3 py-1.5"><i data-lucide="pencil" class="h-4 w-4"></i>Upravit</a>
 
   <form method="post" action="{% url 'post_copy' p.pk %}">
     {% csrf_token %}
-    <button class="text-slate-300 hover:text-white">📄 Kopírovat</button>
+    <button class="btn-ghost px-3 py-1.5"><i data-lucide="copy" class="h-4 w-4"></i>Kopírovat</button>
   </form>
 
   <form method="post" action="{% url 'post_delete' p.pk %}" onsubmit="return confirm('Opravdu smazat příspěvek?');">
     {% csrf_token %}
-    <button class="text-slate-400 hover:text-red-400">🗑️ Smazat</button>
+    <button class="btn-ghost px-3 py-1.5 hover:border-rose-400/40 hover:text-rose-600 dark:hover:text-rose-300"><i data-lucide="trash" class="h-4 w-4"></i>Smazat</button>
   </form>
 </div>

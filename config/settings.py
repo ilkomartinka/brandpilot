@@ -136,4 +136,4 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "generate"
-LOGOUT_REDIRECT_URL = "login"
+LOGOUT_REDIRECT_URL = "generate"

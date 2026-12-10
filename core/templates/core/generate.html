@@ -3,43 +3,68 @@
 {% block title %}Nový příspěvek – BrandPilot{% endblock %}
 
 {% block content %}
-  <h1 class="text-2xl font-bold mb-6">Nový příspěvek</h1>
+  <header class="mb-8">
+    <p class="eyebrow"><i data-lucide="wand-sparkles" class="h-4 w-4"></i>AI generátor</p>
+    <h1 class="page-title">Co dnes <span class="gradient-text">zveřejníme?</span></h1>
+    <p class="page-sub">Vyber značku, napiš téma a AI připraví text, hashtagy i nápad na fotku.</p>
+  </header>
 
   {% if not brands %}
-    <p class="rounded-xl bg-slate-800 p-5">
-      <a href="{% url 'brand_create' %}" class="text-violet-300 underline">Vytvoř si ho tady.</a>
-    </p>
+    <div class="card text-center">
+      <i data-lucide="store" class="mx-auto mb-3 h-10 w-10 text-violet-600 dark:text-violet-300"></i>
+      <p class="mb-4 text-slate-600 dark:text-slate-300">Nejdřív potřebuješ profil značky, aby AI věděla, za koho píše.</p>
+      <a href="{% url 'brand_create' %}" class="btn-primary"><i data-lucide="plus" class="h-4 w-4"></i>Vytvořit profil značky</a>
+    </div>
   {% else %}
-    <form method="post" class="bg-slate-800 rounded-xl p-5 space-y-4">
+    <form method="post" class="card space-y-5" data-ai-form>
       {% csrf_token %}
-      <label class="block">
-        <span class="text-sm text-slate-300">Značka</span>
+      <label class="block space-y-1.5">
+        <span>Značka</span>
         <select name="brand">
           {% for b in brands %}
             <option value="{{ b.pk }}" {% if b.pk == selected_brand %}selected{% endif %}>{{ b.name }}</option>
           {% endfor %}
         </select>
       </label>
-      <label class="block">
-        <span class="text-sm text-slate-300">Téma příspěvku</span>
+      <label class="block space-y-1.5">
+        <span>Téma příspěvku</span>
         <input name="topic" value="{{ topic }}" placeholder="např. víkendový brunch">
       </label>
-      <button class="bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Vygenerovat</button>
+      <button class="btn-primary w-full sm:w-auto"><i data-lucide="sparkles" class="h-4 w-4"></i>Vygenerovat příspěvek</button>
     </form>
   {% endif %}
 
+  <!-- Lesknoucí se "kostra" výsledku, ukáže se po odeslání formuláře (wow.js) -->
+  <div id="ai-skeleton" class="card mt-8 hidden space-y-4">
+    <div class="skeleton-line w-1/4"></div>
+    <div class="skeleton-line w-full"></div>
+    <div class="skeleton-line w-11/12"></div>
+    <div class="skeleton-line w-3/5"></div>
+    <div class="skeleton-line w-1/3"></div>
+  </div>
+
   {% if error %}
-    <p class="mt-4 rounded-lg bg-red-900/60 p-3">{{ error }}</p>
+    <p class="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/10 p-4 text-rose-700 dark:text-rose-200">{{ error }}</p>
   {% endif %}
 
   {% if result %}
-    <article class="mt-6 bg-slate-800 rounded-xl p-5 space-y-3">
-      {% if result.demo %}<p class="text-xs text-amber-300">Demo režim (bez API klíče)</p>{% endif %}
-      <p class="whitespace-pre-line">{{ result.post.text }}</p>
-      <p class="text-violet-300">{{ result.post.hashtags }}</p>
-      <p class="text-sm text-slate-300">📷 {{ result.post.photo_idea }}</p>
-      {% if result.task %}<p class="text-sm text-slate-300">✅ Úkol: {{ result.task }}</p>{% endif %}
-      <a href="{% url 'post_edit' result.post.pk %}" class="inline-block text-sm text-violet-300 hover:text-violet-200">✏️ Upravit a naplánovat</a>
-    </article>
+    <!-- Výsledek s barevným rámečkem (gradient pod kartou prosvítá jako okraj) -->
+    <div data-confetti class="mt-8 rounded-3xl bg-gradient-to-br from-violet-500/60 via-fuchsia-500/40 to-cyan-400/40 p-px">
+      <article class="space-y-4 rounded-[calc(1.5rem-1px)] bg-white/90 dark:bg-[#0d0d1a] p-6">
+        <div class="flex items-center justify-between">
+          <span class="chip chip-accent"><i data-lucide="sparkles" class="h-3.5 w-3.5"></i>Hotovo</span>
+          {% if result.demo %}<span class="chip chip-warn">Demo režim (bez API klíče)</span>{% endif %}
+        </div>
+        <p data-typewriter class="whitespace-pre-line leading-relaxed text-slate-900 dark:text-slate-100">{{ result.post.text }}</p>
+        <p class="font-medium text-fuchsia-600 dark:text-fuchsia-300">{{ result.post.hashtags }}</p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <p class="flex gap-2 rounded-xl bg-white/60 dark:bg-white/5 p-3 text-sm text-slate-600 dark:text-slate-300"><i data-lucide="camera" class="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-300"></i>{{ result.post.photo_idea }}</p>
+          {% if result.task %}
+            <p class="flex gap-2 rounded-xl bg-white/60 dark:bg-white/5 p-3 text-sm text-slate-600 dark:text-slate-300"><i data-lucide="circle-check" class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300"></i>{{ result.task }}</p>
+          {% endif %}
+        </div>
+        <a href="{% url 'post_edit' result.post.pk %}" class="link text-sm"><i data-lucide="pencil" class="h-4 w-4"></i>Upravit a naplánovat</a>
+      </article>
+    </div>
   {% endif %}
 {% endblock %}

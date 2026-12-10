@@ -2,37 +2,77 @@
 
 {% block title %}Kalendář – BrandPilot{% endblock %}
 
-{% block main_class %}max-w-5xl{% endblock %}
+{% block main_class %}max-w-6xl{% endblock %}
 
 {% block content %}
-  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-    <h1 class="text-2xl font-bold">Kalendář</h1>
-    <div class="flex gap-4 text-sm text-slate-300">
-      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#db2777"></span>Instagram</span>
-      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:#2563eb"></span>Facebook</span>
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow"><i data-lucide="calendar-days" class="h-4 w-4"></i>Plán obsahu</p>
+      <h1 class="page-title">Kalendář</h1>
+      <p class="page-sub">Příspěvky přesuneš na jiný den přetažením myší.</p>
     </div>
-  </div>
+    <div class="flex gap-2">
+      <span class="chip"><span class="h-2.5 w-2.5 rounded-full" style="background:#db2777"></span>Instagram</span>
+      <span class="chip"><span class="h-2.5 w-2.5 rounded-full" style="background:#2563eb"></span>Facebook</span>
+    </div>
+  </header>
 
-  <div id="calendar" class="bg-slate-800 rounded-xl p-4"></div>
+  <div id="calendar" class="card p-4 sm:p-6"></div>
 
   <style>
-    /* Tmavé barvy pro FullCalendar (přes jeho CSS proměnné) */
+    /* Barvy FullCalendaru (přes jeho CSS proměnné), aby seděly ke zbytku webu */
+    /* Přetahovaný příspěvek má position: fixed. Efekt matného skla (backdrop-filter)
+       by ho posunul mimo kurzor, proto ho u kalendáře vypneme a pozadí uděláme méně průhledné. */
+    #calendar { backdrop-filter: none !important; background: rgba(255, 255, 255, 0.72); }
+    .dark #calendar { background: rgba(22, 17, 44, 0.8); }
+
+    /* světlý režim */
     #calendar {
-      --fc-border-color: #334155;
-      --fc-page-bg-color: #1e293b;
-      --fc-neutral-bg-color: #334155;
-      --fc-list-event-hover-bg-color: #334155;
-      --fc-today-bg-color: rgba(124, 58, 237, 0.18);
-      --fc-button-bg-color: #334155;
-      --fc-button-border-color: #334155;
-      --fc-button-hover-bg-color: #475569;
-      --fc-button-hover-border-color: #475569;
-      --fc-button-active-bg-color: #7c3aed;
-      --fc-button-active-border-color: #7c3aed;
+      --fc-border-color: rgba(76, 29, 149, 0.1);
+      --fc-page-bg-color: transparent;
+      --fc-neutral-bg-color: rgba(255, 255, 255, 0.5);
+      --fc-list-event-hover-bg-color: rgba(139, 92, 246, 0.08);
+      --fc-today-bg-color: rgba(217, 70, 239, 0.1);
+      --fc-button-text-color: #3b0764;
+      --fc-button-bg-color: rgba(255, 255, 255, 0.7);
+      --fc-button-border-color: rgba(255, 255, 255, 0.95);
+      --fc-button-hover-bg-color: #fff;
+      --fc-button-hover-border-color: #e9d5ff;
+      --fc-button-active-bg-color: #a855f7;
+      --fc-button-active-border-color: #a855f7;
+    }
+    .fc .fc-col-header-cell-cushion { color: #8b86ad; }
+    .fc .fc-daygrid-day-number { color: #4b4770; }
+    .fc .fc-day-today .fc-daygrid-day-number { color: #c026d3; }
+    .fc .fc-button-active { color: #fff !important; }
+    /* tmavý režim */
+    .dark #calendar {
+      --fc-border-color: rgba(255, 255, 255, 0.08);
+      --fc-page-bg-color: transparent;
+      --fc-neutral-bg-color: rgba(255, 255, 255, 0.04);
+      --fc-list-event-hover-bg-color: rgba(255, 255, 255, 0.06);
+      --fc-today-bg-color: rgba(192, 38, 211, 0.12);
+      --fc-button-text-color: #e2e8f0;
+      --fc-button-bg-color: rgba(255, 255, 255, 0.06);
+      --fc-button-border-color: rgba(255, 255, 255, 0.1);
+      --fc-button-hover-bg-color: rgba(255, 255, 255, 0.12);
+      --fc-button-hover-border-color: rgba(255, 255, 255, 0.2);
+      --fc-button-active-bg-color: #9333ea;
+      --fc-button-active-border-color: #9333ea;
     }
     #calendar a { color: inherit; }
-    .fc .fc-toolbar-title { font-size: 1.25rem; font-weight: 700; text-transform: capitalize; }
-    .fc .fc-event { cursor: grab; padding: 1px 4px; }
+    .fc .fc-toolbar-title { font-size: 1.5rem; font-weight: 800; text-transform: capitalize; }
+    .fc .fc-button { border-radius: 999px !important; padding: .4rem .9rem; font-weight: 600; text-transform: capitalize; box-shadow: none !important; }
+    .fc .fc-button-group { gap: .35rem; }
+    .fc .fc-col-header-cell-cushion { padding: .6rem 0; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+    .fc .fc-daygrid-day-number { font-size: .85rem; padding: .4rem .6rem; }
+    .fc .fc-day-today .fc-daygrid-day-number { font-weight: 800; }
+    .dark .fc .fc-col-header-cell-cushion { color: #94a3b8; }
+    .dark .fc .fc-daygrid-day-number { color: #cbd5e1; }
+    .dark .fc .fc-day-today .fc-daygrid-day-number { color: #f0abfc; }
+    .fc .fc-scrollgrid { border-radius: 1rem; overflow: hidden; }
+    .fc .fc-event { cursor: grab; padding: 2px 6px; border-radius: .5rem; border: none; font-size: .78rem; font-weight: 600; transition: transform .15s; }
+    .fc .fc-event:hover { transform: scale(1.03); }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
@@ -47,6 +87,9 @@
         headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,listMonth" },
         eventDisplay: "block",
         displayEventTime: false,
+        // Příspěvek nemá konec, FullCalendar by mu dal 1 hodinu. Pozdě večer (např. 23:30)
+        // by pak "přetekl" přes půlnoc a ukázal se na dva dny. Takhle trvá jen minutu.
+        defaultTimedEventDuration: "00:01",
         events: "{% url 'calendar_events' %}",
 
         // Drag & drop: příspěvky jde přetáhnout na jiný den
@@ -63,6 +106,9 @@
           })
             .then(function (response) {
               if (!response.ok) throw new Error();
+              // povedlo se: malá oslava konfetami (funkce z wow.js)
+              const r = info.el.getBoundingClientRect();
+              confetti(r.left + r.width / 2, r.top + r.height / 2, 25);
             })
             .catch(function () {
               alert("Přesun se nepodařilo uložit.");

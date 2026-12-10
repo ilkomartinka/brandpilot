@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}BrandPilot – marketing na autopilota{% endblock %}
+
+{% block public_content %}
+  <div class="mx-auto max-w-6xl px-6">
+    <!-- Horní lišta -->
+    <nav class="flex items-center gap-8 py-6">
+      <a href="{% url 'generate' %}" class="flex items-center gap-3">
+        <span class="logo-ring grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400">
+          <i data-lucide="rocket" class="h-5 w-5 text-white"></i>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight">Brand<span class="gradient-text">Pilot</span></span>
+      </a>
+      <div class="ml-10 hidden gap-8 text-sm font-medium text-slate-500 md:flex dark:text-slate-400">
+        <a href="#jak-to-funguje" class="transition hover:text-violet-600 dark:hover:text-white">Jak to funguje</a>
+        <a href="#pro-koho" class="transition hover:text-violet-600 dark:hover:text-white">Pro koho</a>
+      </div>
+      <div class="ml-auto flex items-center gap-4">
+        {% include "core/partials/theme_toggle.html" %}
+        <a href="{% url 'login' %}" class="rounded-full bg-[#1e1b3a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-900 dark:bg-white dark:text-[#1e1b3a] dark:hover:bg-violet-100">Přihlásit se →</a>
+      </div>
+    </nav>
+
+    <!-- Hlavní část -->
+    <section class="relative flex min-h-[78vh] flex-col items-center justify-center pb-24 text-center">
+      <!-- plovoucí štítky -->
+      <div class="floaty chip absolute left-0 top-[18%] hidden px-4 py-2.5 text-sm shadow-xl backdrop-blur lg:flex" style="--r:-4deg">
+        <i data-lucide="sparkles" class="h-4 w-4 text-fuchsia-500"></i>Příspěvek vygenerován
+      </div>
+      <div class="floaty chip absolute right-0 top-[12%] hidden px-4 py-2.5 text-sm shadow-xl backdrop-blur lg:flex" style="--r:3deg; animation-delay:-3s">
+        <span class="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>Naplánováno: pá 9:00
+      </div>
+
+      <span class="eyebrow"><i data-lucide="sparkles" class="h-3.5 w-3.5"></i>AI marketingový asistent</span>
+      <h1 class="mt-4 text-5xl font-extrabold leading-[1.02] tracking-tight text-[#1e1b3a] sm:text-7xl dark:text-white dark:[text-shadow:0_0_40px_rgba(139,92,246,0.45)]">
+        Marketing<br><span class="gradient-text">na autopilota</span>
+      </h1>
+      <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-500 dark:text-slate-400">
+        Příspěvky, kampaně a kalendář pro
+        <span class="font-semibold text-violet-600 dark:text-fuchsia-300" data-words="kavárny|kadeřnictví|jógová studia|malé firmy">malé firmy</span>.
+        Napíše je AI, ty jen schválíš.
+      </p>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'signup' %}" class="btn-primary px-8 py-4 text-base">Vyzkoušet zdarma <i data-lucide="sparkles" class="h-4 w-4"></i></a>
+        <a href="#jak-to-funguje" class="btn-ghost px-7 py-4 text-base">Jak to funguje</a>
+      </div>
+    </section>
+
+    <!-- Jak to funguje: tři kroky -->
+    <section id="jak-to-funguje" class="grid gap-6 pb-16 md:grid-cols-3">
+      <div class="card card-hover">
+        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-300"><i data-lucide="store" class="h-6 w-6"></i></span>
+        <p class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Krok 1</p>
+        <h2 class="mt-1 text-lg font-bold">Popiš svůj podnik</h2>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Tón, cílová skupina a vizuální styl. AI pak píše přesně tvým hlasem.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300"><i data-lucide="wand-sparkles" class="h-6 w-6"></i></span>
+        <p class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Krok 2</p>
+        <h2 class="mt-1 text-lg font-bold">AI připraví obsah</h2>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Texty, hashtagy, nápady na fotky i celé kampaně podle obchodního cíle.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300"><i data-lucide="calendar-days" class="h-6 w-6"></i></span>
+        <p class="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Krok 3</p>
+        <h2 class="mt-1 text-lg font-bold">Naplánuj a publikuj</h2>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Příspěvky přetahuješ v kalendáři, úkoly k focení máš v seznamu.</p>
+      </div>
+    </section>
+
+    <section id="pro-koho" class="pb-24 text-center">
+      <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Pro malé české podniky</p>
+      <div class="mt-4 flex flex-wrap justify-center gap-3">
+        <span class="chip px-4 py-2 text-sm">☕ Kavárny a bistra</span>
+        <span class="chip px-4 py-2 text-sm">💇 Salony</span>
+        <span class="chip px-4 py-2 text-sm">🧘 Jóga a fitness studia</span>
+        <span class="chip px-4 py-2 text-sm">🛍️ Malé obchody</span>
+      </div>
+    </section>
+  </div>
+{% endblock %}

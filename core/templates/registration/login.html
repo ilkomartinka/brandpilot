@@ -2,17 +2,52 @@
 
 {% block title %}Přihlášení – BrandPilot{% endblock %}
 
-{% block content %}
-  <div class="max-w-sm mx-auto mt-8 bg-slate-800 rounded-xl p-6">
-    <h1 class="text-xl font-bold mb-4">Přihlášení</h1>
-    <form method="post" class="space-y-4">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="w-full bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">Přihlásit se</button>
-    </form>
-    <p class="mt-4 text-sm text-slate-400">
-      Nemáš účet? <a href="{% url 'signup' %}" class="text-violet-300 hover:text-violet-200">Zaregistruj se</a>
-    </p>
+{% block public_content %}
+  <div class="absolute right-6 top-6">{% include "core/partials/theme_toggle.html" %}</div>
+
+  <div class="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-2">
+    <!-- Levá část: představení aplikace -->
+    <section>
+      <a href="{% url 'generate' %}" class="mb-8 flex items-center gap-3">
+        <span class="logo-ring grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400">
+          <i data-lucide="rocket" class="h-6 w-6 text-white"></i>
+        </span>
+        <span class="text-2xl font-extrabold tracking-tight">Brand<span class="gradient-text">Pilot</span></span>
+      </a>
+      <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-[#1e1b3a] sm:text-5xl dark:text-white">
+        Marketing pro<br>
+        <span class="gradient-text" data-words="kavárny|kadeřnictví|jógová studia|malé firmy">malé firmy</span><br>
+        na autopilota.
+      </h1>
+      <p class="mt-5 max-w-md text-lg text-slate-500 dark:text-slate-400">AI asistent, který napíše příspěvky, naplánuje kampaně a hlídá, co je potřeba připravit.</p>
+      <ul class="mt-8 space-y-3 text-slate-600 dark:text-slate-300">
+        <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300"><i data-lucide="sparkles" class="h-4 w-4"></i></span>Příspěvky na Instagram a Facebook za pár sekund</li>
+        <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300"><i data-lucide="target" class="h-4 w-4"></i></span>Kampaně postavené na obchodním cíli</li>
+        <li class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300"><i data-lucide="calendar-days" class="h-4 w-4"></i></span>Přehledný kalendář s přetahováním</li>
+      </ul>
+    </section>
+
+    <!-- Pravá část: formulář a plovoucí štítky -->
+    <div class="relative mx-auto w-full max-w-md">
+      <div class="floaty chip absolute -left-16 -top-10 z-10 hidden px-4 py-2.5 text-sm shadow-xl backdrop-blur lg:flex" style="--r:-4deg">
+        <i data-lucide="sparkles" class="h-4 w-4 text-fuchsia-500"></i>Příspěvek vygenerován
+      </div>
+      <div class="floaty chip absolute -bottom-8 -right-10 z-10 hidden px-4 py-2.5 text-sm shadow-xl backdrop-blur lg:flex" style="--r:3deg; animation-delay:-3s">
+        <span class="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>Naplánováno: pá 9:00
+      </div>
+      <section class="card p-8">
+        <h2 class="text-2xl font-bold">Vítej zpět 👋</h2>
+        <p class="mb-6 mt-1 text-sm text-slate-500 dark:text-slate-400">Přihlas se ke svému účtu.</p>
+        <form method="post" class="space-y-4">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn-primary w-full">Přihlásit se <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+        </form>
+        <p class="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+          Nemáš účet? <a href="{% url 'signup' %}" class="link font-semibold">Zaregistruj se</a>
+        </p>
+      </section>
+    </div>
   </div>
 {% endblock %}

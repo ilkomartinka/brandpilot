@@ -29,6 +29,13 @@ def signup_view(request):
     return render(request, "registration/signup.html", {"form": form})
 
 
+def home_view(request):
+    """Adresa "/": nepřihlášený uvidí úvodní stránku, přihlášený generátor příspěvků."""
+    if not request.user.is_authenticated:
+        return render(request, "core/landing.html")
+    return generate_view(request)
+
+
 @login_required
 def generate_view(request):
     brands = BrandProfile.objects.filter(owner=request.user)

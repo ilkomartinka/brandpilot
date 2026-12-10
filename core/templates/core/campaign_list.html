@@ -2,24 +2,35 @@
 
 {% block title %}Kampaně – BrandPilot{% endblock %}
 
-{% block content %}
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Kampaně</h1>
-    <a href="{% url 'campaign_create' %}" class="bg-violet-600 hover:bg-violet-500 rounded-lg px-4 py-2 font-semibold">+ Nová kampaň</a>
-  </div>
+{% block main_class %}max-w-5xl{% endblock %}
 
-  {% for c in campaigns %}
-    <a href="{% url 'campaign_detail' c.pk %}" class="block bg-slate-800 hover:bg-slate-700 rounded-xl p-5 mb-4">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-semibold">{{ c.name }}</h2>
-          <p class="text-sm text-slate-400">{{ c.brand.name }} · {{ c.start_date|date:"j. n. Y" }} – {{ c.end_date|date:"j. n. Y" }}</p>
+{% block content %}
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow"><i data-lucide="megaphone" class="h-4 w-4"></i>Kampaně</p>
+      <h1 class="page-title">Tvoje kampaně</h1>
+      <p class="page-sub">Z obchodního cíle AI udělá strategii a rozplánuje příspěvky.</p>
+    </div>
+    <a href="{% url 'campaign_create' %}" class="btn-primary"><i data-lucide="plus" class="h-4 w-4"></i>Nová kampaň</a>
+  </header>
+
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for c in campaigns %}
+      <a href="{% url 'campaign_detail' c.pk %}" class="card card-hover group block">
+        <div class="flex items-start justify-between gap-4">
+          <span class="grid h-11 w-11 place-items-center rounded-xl bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300"><i data-lucide="target" class="h-5 w-5"></i></span>
+          <span class="chip chip-accent">{{ c.get_status_display }}</span>
         </div>
-        <span class="text-xs rounded-full bg-slate-700 px-3 py-1">{{ c.get_status_display }}</span>
+        <h2 class="mt-4 text-lg font-bold">{{ c.name }}</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ c.brand.name }} · {{ c.start_date|date:"j. n." }} – {{ c.end_date|date:"j. n. Y" }}</p>
+        <p class="mt-3 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{{ c.goal }}</p>
+        <p class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-violet-600 dark:text-violet-300 transition group-hover:gap-2">Otevřít <i data-lucide="arrow-right" class="h-4 w-4"></i></p>
+      </a>
+    {% empty %}
+      <div class="card text-center md:col-span-2">
+        <i data-lucide="megaphone" class="mx-auto mb-3 h-10 w-10 text-violet-600 dark:text-violet-300"></i>
+        <p class="text-slate-600 dark:text-slate-300">Zatím nemáš žádnou kampaň. Vytvoř první tlačítkem nahoře.</p>
       </div>
-      <p class="mt-2 text-sm text-slate-300">Cíl: {{ c.goal }}</p>
-    </a>
-  {% empty %}
-    <p class="rounded-xl bg-slate-800 p-5">Zatím nemáš žádnou kampaň. Vytvoř první tlačítkem nahoře.</p>
-  {% endfor %}
+    {% endfor %}
+  </div>
 {% endblock %}

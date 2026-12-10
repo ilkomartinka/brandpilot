@@ -10,7 +10,7 @@ from core.views import (
     campaign_create_view,
     campaign_detail_view,
     campaign_list_view,
-    generate_view,
+    home_view,
     post_copy_view,
     post_delete_view,
     post_edit_view,
@@ -43,5 +43,5 @@ urlpatterns = [
     path("tasks/add/", task_add_view, name="task_add"),
     path("tasks/<int:pk>/toggle/", task_toggle_view, name="task_toggle"),
     path("tasks/<int:pk>/delete/", task_delete_view, name="task_delete"),
-    path("", generate_view, name="generate"),
+    path("", home_view, name="generate"),
 ]
