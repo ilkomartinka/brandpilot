@@ -32,7 +32,7 @@
     }
     #calendar a { color: inherit; }
     .fc .fc-toolbar-title { font-size: 1.25rem; font-weight: 700; text-transform: capitalize; }
-    .fc .fc-event { cursor: pointer; padding: 1px 4px; }
+    .fc .fc-event { cursor: grab; padding: 1px 4px; }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
@@ -48,6 +48,27 @@
         eventDisplay: "block",
         displayEventTime: false,
         events: "{% url 'calendar_events' %}",
+
+        // Drag & drop: příspěvky jde přetáhnout na jiný den
+        editable: true,
+        eventDurationEditable: false,
+        eventDrop: function (info) {
+          const newDate = info.event.startStr.slice(0, 10);  // "2026-12-24"
+          const url = "{% url 'calendar_move' 0 %}".replace("0", info.event.id);
+
+          fetch(url, {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" },
+            body: new URLSearchParams({ date: newDate }),
+          })
+            .then(function (response) {
+              if (!response.ok) throw new Error();
+            })
+            .catch(function () {
+              alert("Přesun se nepodařilo uložit.");
+              info.revert();  // vrátí příspěvek zpět na původní den
+            });
+        },
       });
       calendar.render();
     });

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}BrandPilot{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <style>
     /* Jednotný vzhled formulářových polí (i těch, která vykreslí Django samo) */
     form input:not([type=checkbox]):not([type=hidden]), form select, form textarea {
@@ -15,7 +16,7 @@
     .helptext, .helptext ul { color: #94a3b8; font-size: .8rem; }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
+<body class="bg-slate-900 text-slate-100 min-h-screen" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <header class="border-b border-slate-800">
     <div class="max-w-2xl mx-auto px-6 py-4 flex items-center justify-between">
       <a href="{% url 'generate' %}" class="text-xl font-bold">BrandPilot</a>
@@ -25,6 +26,7 @@
           <a href="{% url 'brand_list' %}" class="text-slate-300 hover:text-white">Profily značek</a>
           <a href="{% url 'campaign_list' %}" class="text-slate-300 hover:text-white">Kampaně</a>
           <a href="{% url 'calendar' %}" class="text-slate-300 hover:text-white">Kalendář</a>
+          <a href="{% url 'task_list' %}" class="text-slate-300 hover:text-white">Úkoly</a>
           <span class="text-slate-400">{{ user.username }}</span>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

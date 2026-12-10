@@ -3,16 +3,18 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from .ai import generate_campaign, generate_post
-from .forms import BrandProfileForm, CampaignForm
+from .forms import BrandProfileForm, CampaignForm, TaskForm
 from .models import BrandProfile, Campaign, Post, Task
-
+from django.db.models import F
+from django.views.decorators.http import require_POST
+from django.utils.dateparse import parse_date
 
 def signup_view(request):
     if request.user.is_authenticated:
@@ -197,4 +199,65 @@ def calendar_events_view(request):
         events.append(event)
 
     return JsonResponse(events, safe=False)
+
+@login_required
+@require_POST
+def calendar_move_view(request, pk):
+    """Drag & drop v kalendáři: přesune příspěvek na nový den (čas zůstane stejný)."""
+    post = get_object_or_404(Post, pk=pk, brand__owner=request.user)
+    new_date = parse_date(request.POST.get("date", ""))
+    if not new_date or not post.publish_date:
+        return JsonResponse({"ok": False, "error": "Neplatné datum"}, status=400)
+
+    old = timezone.localtime(post.publish_date)
+    post.publish_date = timezone.make_aware(datetime.combine(new_date, old.time()))
+    post.save(update_fields=["publish_date"])
+
+    # Úkoly k příspěvku (např. "nafotit den předem") posuneme o stejný počet dní
+    shift = new_date - old.date()
+    for task in post.tasks.filter(due_date__isnull=False):
+        task.due_date += shift
+        task.save(update_fields=["due_date"])
+
+    return JsonResponse({"ok": True})
+
+
+@login_required
+def task_list_view(request):
+    tasks = (
+        Task.objects.filter(brand__owner=request.user)
+        .select_related("brand")
+        .order_by("done", F("due_date").asc(nulls_last=True), "-id")
+    )
+    form = TaskForm(request.user)
+    return render(request, "core/task_list.html", {"tasks": tasks, "form": form})
+
+
+@login_required
+@require_POST
+def task_add_view(request):
+    form = TaskForm(request.user, request.POST)
+    if not form.is_valid():
+        return HttpResponse("Úkol se nepodařilo uložit.", status=400)
+    task = form.save()
+    # HTMX vloží vrácený řádek na začátek seznamu
+    return render(request, "core/task_item.html", {"task": task})
+
+
+@login_required
+@require_POST
+def task_toggle_view(request, pk):
+    task = get_object_or_404(Task, pk=pk, brand__owner=request.user)
+    task.done = not task.done
+    task.save(update_fields=["done"])
+    return render(request, "core/task_item.html", {"task": task})
+
+
+@login_required
+@require_POST
+def task_delete_view(request, pk):
+    task = get_object_or_404(Task, pk=pk, brand__owner=request.user)
+    task.delete()
+    # Prázdná odpověď = HTMX řádek nahradí ničím, tj. zmizí
+    return HttpResponse("")
 

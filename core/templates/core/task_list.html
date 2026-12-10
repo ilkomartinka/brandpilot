@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Úkoly – BrandPilot{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-bold mb-6">Úkoly</h1>
+
+  {% if form.fields.brand.queryset.exists %}
+    {# Formulář pro nový úkol. HTMX ho odešle bez načtení celé stránky. #}
+    <form hx-post="{% url 'task_add' %}"
+          hx-target="#task-list"
+          hx-swap="afterbegin"
+          hx-on::after-request="if (event.detail.successful) { this.reset(); document.getElementById('no-tasks')?.remove(); }"
+          class="bg-slate-800 rounded-xl p-4 mb-6 space-y-3">
+      {{ form.as_p }}
+      <button class="bg-violet-600 hover:bg-violet-500 px-4 py-2 rounded-lg font-semibold">Přidat úkol</button>
+    </form>
+  {% else %}
+    <p class="text-slate-400 mb-6">Nejdřív si <a href="{% url 'brand_create' %}" class="text-violet-300 underline">vytvoř profil značky</a>.</p>
+  {% endif %}
+
+  <ul id="task-list" class="space-y-2">
+    {% for task in tasks %}
+      {% include "core/task_item.html" %}
+    {% empty %}
+      <li id="no-tasks" class="text-slate-400">Zatím tu nejsou žádné úkoly.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

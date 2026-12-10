@@ -1,0 +1,25 @@
+{# Jeden řádek to-do listu. Používá ho seznam i HTMX odpovědi (přidání, odškrtnutí). #}
+{% now "Y-m-d" as today %}
+<li class="flex items-center gap-3 bg-slate-800 rounded-lg px-4 py-3">
+  <input type="checkbox" {% if task.done %}checked{% endif %}
+         hx-post="{% url 'task_toggle' task.pk %}"
+         hx-target="closest li"
+         hx-swap="outerHTML"
+         class="w-5 h-5 accent-violet-600 cursor-pointer">
+
+  <div class="flex-1">
+    <p class="{% if task.done %}line-through text-slate-500{% endif %}">{{ task.text }}</p>
+    <p class="text-xs text-slate-400">
+      {{ task.brand.name }}
+      {% if task.due_date %}
+        · <span class="{% if not task.done and task.due_date|date:"Y-m-d" < today %}text-red-400{% endif %}">do {{ task.due_date|date:"j. n. Y" }}</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <button hx-post="{% url 'task_delete' task.pk %}"
+          hx-target="closest li"
+          hx-swap="outerHTML"
+          hx-confirm="Opravdu smazat úkol?"
+          class="text-slate-500 hover:text-red-400" title="Smazat">✕</button>
+</li>

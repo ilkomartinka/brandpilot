@@ -1,6 +1,6 @@
 from django import forms
 from django.utils import timezone
-from .models import BrandProfile
+from .models import BrandProfile, Task
 
 
 class BrandProfileForm(forms.ModelForm):
@@ -36,3 +36,17 @@ class CampaignForm(forms.Form):
         if start_date < timezone.localdate():
             raise forms.ValidationError("Kampaň nemůže začínat v minulosti.")
         return start_date
+
+class TaskForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = ["brand", "text", "due_date"]
+        widgets = {
+            "text": forms.TextInput(attrs={"placeholder": "např. nafotit latte art na páteční post"}),
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+        }
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # V nabídce jen značky přihlášeného uživatele
+        self.fields["brand"].queryset = BrandProfile.objects.filter(owner=user)
