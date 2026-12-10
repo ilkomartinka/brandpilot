@@ -1,6 +1,6 @@
 from django import forms
 from django.utils import timezone
-from .models import BrandProfile, Task
+from .models import BrandProfile, Post, Task
 
 
 class BrandProfileForm(forms.ModelForm):
@@ -50,3 +50,15 @@ class TaskForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         # V nabídce jen značky přihlášeného uživatele
         self.fields["brand"].queryset = BrandProfile.objects.filter(owner=user)
+
+class PostForm(forms.ModelForm):
+    class Meta:
+        model = Post
+        fields = ["platform", "format", "topic", "text", "hashtags", "photo_idea", "publish_date", "status"]
+        widgets = {
+            "text": forms.Textarea(attrs={"rows": 6}),
+            "hashtags": forms.TextInput(),
+            "photo_idea": forms.Textarea(attrs={"rows": 2}),
+            # Prohlížeč ukáže výběr data a času; format musí odpovídat tomu, co input čeká
+            "publish_date": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        }

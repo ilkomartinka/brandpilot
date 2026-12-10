@@ -39,6 +39,7 @@
       <p class="text-violet-300">{{ result.post.hashtags }}</p>
       <p class="text-sm text-slate-300">📷 {{ result.post.photo_idea }}</p>
       {% if result.task %}<p class="text-sm text-slate-300">✅ Úkol: {{ result.task }}</p>{% endif %}
+      <a href="{% url 'post_edit' result.post.pk %}" class="inline-block text-sm text-violet-300 hover:text-violet-200">✏️ Upravit a naplánovat</a>
     </article>
   {% endif %}
 {% endblock %}

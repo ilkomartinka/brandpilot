@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from .ai import generate_campaign, generate_post
-from .forms import BrandProfileForm, CampaignForm, TaskForm
+from .forms import BrandProfileForm, CampaignForm, PostForm, TaskForm
 from .models import BrandProfile, Campaign, Post, Task
 from django.db.models import F
 from django.views.decorators.http import require_POST
@@ -193,9 +193,8 @@ def calendar_events_view(request):
             "title": f"{p.brand.name}: {p.topic}",
             "start": p.publish_date.isoformat(),
             "color": colors.get(p.platform, "#7c3aed"),
+            "url": reverse("post_edit", args=[p.pk]),  # kliknutí otevře úpravu příspěvku
         }
-        if p.campaign_id:
-            event["url"] = reverse("campaign_detail", args=[p.campaign_id])
         events.append(event)
 
     return JsonResponse(events, safe=False)
@@ -260,4 +259,58 @@ def task_delete_view(request, pk):
     task.delete()
     # Prázdná odpověď = HTMX řádek nahradí ničím, tj. zmizí
     return HttpResponse("")
+
+
+def post_back_url(post):
+    """Kam se vrátit po úpravě/smazání: do kampaně, nebo na seznam příspěvků."""
+    if post.campaign_id:
+        return reverse("campaign_detail", args=[post.campaign_id])
+    return reverse("post_list")
+
+
+@login_required
+def post_list_view(request):
+    posts = (
+        Post.objects.filter(brand__owner=request.user)
+        .select_related("brand", "campaign")
+        .order_by(F("publish_date").desc(nulls_first=True), "-id")
+    )
+    return render(request, "core/post_list.html", {"posts": posts})
+
+
+@login_required
+def post_edit_view(request, pk):
+    post = get_object_or_404(Post, pk=pk, brand__owner=request.user)
+    form = PostForm(request.POST or None, instance=post)
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect(post_back_url(post))
+
+    return render(request, "core/post_form.html", {"form": form, "post": post, "back_url": post_back_url(post)})
+
+
+@login_required
+@require_POST
+def post_copy_view(request, pk):
+    post = get_object_or_404(Post, pk=pk, brand__owner=request.user)
+
+    # Trik Djanga: když objektu smažeme pk a uložíme ho, vznikne nový řádek v databázi
+    post.pk = None
+    post._state.adding = True
+    post.topic = f"{post.topic} (kopie)"[:200]
+    post.status = "draft"
+    post.save()
+
+    # Kopii rovnou otevřeme k úpravě, ať jí jde změnit datum a text
+    return redirect("post_edit", pk=post.pk)
+
+
+@login_required
+@require_POST
+def post_delete_view(request, pk):
+    post = get_object_or_404(Post, pk=pk, brand__owner=request.user)
+    back_url = post_back_url(post)
+    post.delete()  # úkoly k příspěvku zůstanou, jen se odpojí (on_delete=SET_NULL)
+    return redirect(back_url)
 
